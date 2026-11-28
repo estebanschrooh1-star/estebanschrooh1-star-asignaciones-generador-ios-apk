@@ -33,20 +33,17 @@ Cada vez que subas cambios al repositorio, se genera un APK nuevo. También pued
 
 Los datos (textos, PDF) se guardan en cada dispositivo; la versión de iPhone y la de Android no se sincronizan.
 
-## Actualizaciones dentro de la app (Android)
+## Actualizar la app en Android (a mano, sin internet)
 
-Al abrirse, la app consulta la última versión publicada en GitHub (**Releases**). Si es más nueva que la instalada,
-muestra la barra naranja "Hay una actualización pendiente. Descargar e instalar aquí." y, al tocarla, descarga el APK
-con barra de progreso y abre el instalador de Android.
+La app **no se actualiza sola ni consulta GitHub**: no hay Releases ni función de actualización dentro de la app.
+Cada versión nueva se reparte a mano (por ejemplo por WhatsApp) y se instala encima de la anterior sin desinstalar.
 
-1. El repositorio ya está configurado en `www/index.html` (`const UPDATE_REPO="usuario/repositorio"`). Si cambias de repositorio, edita esa línea.
-2. La versión es automática: `<VERSION>.<n.º de commits>` (ej. `2.12.58`). Para publicar una actualización:
-   **Actions → Compilar APK y publicar PWA → Run workflow → marcar "Publicar una actualización"**. Se crea el Release con el APK
-   y las apps instaladas lo detectan al abrirse. Para un cambio grande, sube el número del archivo `VERSION` (ej. `2.12` → `2.13`).
-3. La primera vez, Android pide permitir "instalar apps desconocidas" a Asignaciones; después solo pide confirmar.
+1. **Actions → Compilar APK y publicar PWA → Run workflow**.
+2. Al terminar, abre la ejecución y descarga **Asignaciones-APK** (en *Artifacts*). Viene dentro de un `.zip`: descomprímelo y queda `app-debug.apk`.
+3. Envía ese APK por WhatsApp. Quien lo reciba lo abre e instala (la primera vez Android pide permitir "instalar apps desconocidas" a WhatsApp o al navegador).
 
-Importante: el repositorio debe ser público y la versión que ya tengas instalada no trae esta función, así que
-instala una vez a mano el APK 2.11.0 o superior.
+Para que Android lo acepte como actualización hacen falta dos cosas, y ya están resueltas: la **misma firma** (`release.keystore` + Secret `FIRMA_CLAVE`)
+y un **número de versión mayor** (`versionCode` = n.º de commits del repositorio, sube solo con cada cambio).
 
 ## Plantilla de asignación (imagen)
 
