@@ -45,9 +45,9 @@ Cada versión nueva se reparte a mano (por ejemplo por WhatsApp) y se instala en
 Para que Android lo acepte como actualización hacen falta dos cosas, y ya están resueltas: la **misma firma** (`release.keystore` + Secret `FIRMA_CLAVE`)
 y un **número de versión mayor** (`versionCode` = n.º de commits del repositorio, sube solo con cada cambio).
 
-## Plantilla de asignación (imagen)
+## Planilla de asignaciones (imagen)
 
-La imagen de la plantilla **no está en el repositorio** a propósito. Al abrir la app por primera vez en cada dispositivo (iPhone o Android), súbela en **Configuración (⚙) → Subir imagen**. Se guarda solo en ese dispositivo.
+La imagen de la planilla **no está en el repositorio** a propósito. Al abrir la app por primera vez en cada dispositivo (iPhone o Android), súbela en **Configuración (⚙) → Subir imagen**. Se guarda solo en ese dispositivo.
 
 - Debe ser la misma imagen original (631 × 873 px o con las mismas proporciones), porque los textos se colocan en posiciones fijas.
 - Si instalas la app de nuevo o borras los datos del navegador, hay que subirla otra vez.
