@@ -2,11 +2,6 @@ name: Compilar APK y publicar PWA
 
 on:
   workflow_dispatch:
-    inputs:
-      publicar:
-        description: 'Publicar una actualización (Release) para la app de Android'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -24,8 +19,8 @@ jobs:
         with:
           fetch-depth: 0 # necesario para contar los commits
 
-      # Versión = "<VERSION>.<n.º de commits>", siempre de 3 números (ej. 2.12.58).
-      # La app solo compara 3 números, por eso VERSION tiene que ser de 2 (ej. 2.12).
+      # Versión = "<VERSION>.<n.º de commits>", siempre de 3 números (ej. 2.13.58). VERSION tiene que ser de 2 (ej. 2.13).
+      # El n.º de commits sube solo en cada cambio: es el versionCode que Android exige para instalar encima.
       - name: Calcular la versión
         id: ver
         run: |
@@ -43,8 +38,6 @@ jobs:
   apk:
     needs: version
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ needs.version.outputs.v }}
     steps:
       - uses: actions/checkout@v4
 
@@ -85,7 +78,7 @@ jobs:
       - name: Agregar funciones nativas (WhatsApp directo)
         run: node scripts/android-native.js
 
-      # Así cada APK publicado tiene un número de versión mayor y Android permite actualizar
+      # Así cada APK nuevo tiene un número de versión mayor y Android permite instalarlo encima del anterior
       - name: Aplicar versión al APK
         env:
           VERSION_NAME: ${{ needs.version.outputs.v }}
@@ -95,26 +88,31 @@ jobs:
           sed -i "s/versionName .*/versionName \"$VERSION_NAME\"/" android/app/build.gradle
           grep -q "versionName \"$VERSION_NAME\"" android/app/build.gradle || { echo "::error::No se pudo poner la versión en build.gradle"; exit 1; }
 
-      - name: Usar clave de firma fija (para poder actualizar la app sin desinstalar)
+      # La clave está en resources/signing/release.keystore, protegida con la contraseña del Secret FIRMA_CLAVE.
+      - name: Comprobar la clave de firma
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
-          mkdir -p ~/.android
-          cp resources/signing/debug.keystore ~/.android/debug.keystore
+          [ -n "$FIRMA_CLAVE" ] || { echo "::error::Falta el Secret FIRMA_CLAVE (Settings → Secrets and variables → Actions)."; exit 1; }
+          [ -f resources/signing/release.keystore ] || { echo "::error::Falta resources/signing/release.keystore. Ejecuta primero «Crear clave de firma (una sola vez)»."; exit 1; }
 
       - name: Compilar APK
         working-directory: android
         env:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      # Candado: si el APK no lleva la clave fija, se corta aquí en vez de publicar algo que no se pueda actualizar
+      # Candado: si el APK no lleva la clave fija, se corta aquí en vez de entregar un APK que no se pueda instalar encima del anterior
       - name: Verificar la firma del APK
         env:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          KS="$(keytool -list -v -keystore resources/signing/debug.keystore -storepass android 2>/dev/null)"
+          KS="$(keytool -list -v -keystore resources/signing/release.keystore -storepass "$FIRMA_CLAVE" 2>/dev/null)"
           EXPECTED="$(awk '/SHA256:/{print $2; exit}' <<< "$KS" | tr -d ':' | tr 'A-F' 'a-f')"
           APKSIGNER="$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | sort -V | tail -n 1)"
           OUT="$("$APKSIGNER" verify --print-certs "$APK")"
@@ -122,7 +120,7 @@ jobs:
           echo "Firma esperada: $EXPECTED"
           echo "Firma del APK:  $ACTUAL"
           if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
-            echo "::error::El APK no está firmado con resources/signing/debug.keystore."
+            echo "::error::El APK no está firmado con resources/signing/release.keystore."
             exit 1
           fi
 
@@ -132,36 +130,6 @@ jobs:
           name: Asignaciones-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-  # ---------- Release automática (solo APK de Android) ----------
-  release:
-    needs: apk
-    # Solo se publica cuando lo pedís a mano: Actions → Run workflow → marcar "Publicar".
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Asignaciones-APK
-          path: dist
-
-      - name: Publicar release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VN: ${{ needs.apk.outputs.version }}
-        run: |
-          TAG="v$VN"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "La versión $VN ya tiene release; no hay nada nuevo que publicar."
-            exit 0
-          fi
-          cp dist/app-debug.apk "Asignaciones-v$VN.apk"
-          gh release create "$TAG" "Asignaciones-v$VN.apk" --repo "$GITHUB_REPOSITORY" \
-            --title "Asignaciones $VN" \
-            --notes "Asignaciones $VN" \
-            --target "$GITHUB_SHA" --latest
 
   # ---------- iPhone / iPad (PWA en GitHub Pages) ----------
   pwa:
