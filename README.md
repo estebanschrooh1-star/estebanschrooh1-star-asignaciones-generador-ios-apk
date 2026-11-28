@@ -83,5 +83,7 @@ Archivos fuente en `brand/` (`logo.svg`, `logo-1024.png`). Los íconos de Androi
 
 ## Firma fija del APK
 
-`resources/signing/debug.keystore` se copia a `~/.android/` antes de compilar, así todos los APK
-quedan firmados con la misma clave y Android los instala como actualización (sin desinstalar).
+Todos los APK se firman con `resources/signing/release.keystore`, protegida con la contraseña guardada en el
+Secret de GitHub `FIRMA_CLAVE` (Settings → Secrets and variables → Actions). Así Android los instala como actualización
+(sin desinstalar). La clave se crea una sola vez con Actions → **Crear clave de firma (una sola vez)**.
+Guarda la contraseña en un lugar seguro: si se pierde, hay que crear otra clave y todos deben desinstalar e instalar de nuevo.

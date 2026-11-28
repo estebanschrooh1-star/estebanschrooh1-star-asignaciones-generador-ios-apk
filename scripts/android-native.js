@@ -45,19 +45,19 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 
-// 2b) Firma fija: el APK de debug se firma SIEMPRE con resources/signing/debug.keystore.
+// 2b) Firma fija: el APK se firma SIEMPRE con resources/signing/release.keystore (contraseña en el Secret FIRMA_CLAVE, leída como variable de entorno).
 // Sin esto, cada compilación en GitHub podría salir con una clave distinta y Android
 // rechazaría las actualizaciones ("package conflicts with an existing package").
 const gradlePath = path.join(root, "android", "app", "build.gradle");
 let gradle = fs.readFileSync(gradlePath, "utf8");
-if (!gradle.includes("resources/signing/debug.keystore")) {
+if (!gradle.includes("resources/signing/release.keystore")) {
   const patched = gradle.replace(/\bandroid\s*\{/, `android {
     signingConfigs {
         debug {
-            storeFile file("../../resources/signing/debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            storeFile file("../../resources/signing/release.keystore")
+            storePassword System.getenv("FIRMA_CLAVE")
+            keyAlias "asignaciones"
+            keyPassword System.getenv("FIRMA_CLAVE")
         }
     }`);
   if (patched === gradle) { console.error("No pude fijar la firma en android/app/build.gradle."); process.exit(1); }

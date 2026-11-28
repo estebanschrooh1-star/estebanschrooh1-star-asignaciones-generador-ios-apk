@@ -16,13 +16,13 @@ App "Asignaciones": web (PWA) + Android (Capacitor). Todo el código de la app e
   Sin Release nuevo, la app no tiene nada que detectar.
 - La descarga/instalación la hace el plugin nativo `native/android/AppUpdatePlugin.java`.
 - En Configuración hay una tarjeta "Actualizaciones" con el botón **Buscar actualizaciones** (solo en Android).
-- **Firma fija**: `scripts/android-native.js` obliga a firmar con `resources/signing/debug.keystore` y el workflow verifica
-  la huella del APK (paso "Verificar la firma del APK"). Android no instala un APK encima de otro con distinta firma
+- **Firma fija**: `scripts/android-native.js` obliga a firmar con `resources/signing/release.keystore` (contraseña = Secret de GitHub `FIRMA_CLAVE`, nunca escrita en el código) y el workflow verifica
+  la huella del APK (paso "Verificar la firma del APK"). La clave se crea una sola vez con el workflow "Crear clave de firma (una sola vez)". Android no instala un APK encima de otro con distinta firma
   ("package conflicts with an existing package"); el plugin lo detecta antes de abrir el instalador y la app avisa.
-  Nunca cambiar ni borrar ese keystore.
+  Nunca cambiar ni borrar ese keystore ni el Secret `FIRMA_CLAVE` (si se pierde la contraseña, todos tendrían que desinstalar la app).
 
 ## No cambiar
-- `resources/signing/debug.keystore`: la firma fija permite instalar actualizaciones encima de la app anterior.
+- `resources/signing/release.keystore` y el Secret `FIRMA_CLAVE`: la firma fija permite instalar actualizaciones encima de la app anterior. No volver a usar contraseñas conocidas como "android".
 - El repositorio debe seguir siendo público (la app lee los Releases sin iniciar sesión).
 - El texto de los menús no se puede seleccionar (a propósito).
 - La app gira (vertical y horizontal): en horizontal/monitores se agrega la clase `ls` a `<html>`. El visor PDF en pantalla dividida queda a la derecha (45 %) y el menú a la izquierda; en vertical sigue arriba (1/3). Los bloqueos de rotación se quitaron de `manifest.webmanifest`, `scripts/android-native.js` (`fullUser`) y del JS.
