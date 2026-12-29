@@ -58,6 +58,11 @@ if (!gradle.includes("resources/signing/release.keystore")) {
             keyAlias "asignaciones"
             keyPassword System.getenv("FIRMA_CLAVE")
         }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
     }`);
   if (patched === gradle) { console.error("No pude fijar la firma en android/app/build.gradle."); process.exit(1); }
   fs.writeFileSync(gradlePath, patched);

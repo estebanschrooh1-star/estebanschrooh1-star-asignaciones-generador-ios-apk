@@ -19,7 +19,7 @@ Misma app, dos formas de usarla:
 
 1. **Actions → Compilar Android (APK)** → entra al último proceso en verde.
 2. Abajo, en **Artifacts**, descarga **Asignaciones-APK** (viene dentro de un .zip; descomprímelo).
-3. Pasa `app-debug.apk` al teléfono y ábrelo (Android pedirá permitir instalar apps desconocidas).
+3. Pasa `app-release.apk` al teléfono y ábrelo (Android pedirá permitir instalar apps desconocidas).
 
 Cada vez que subas cambios al repositorio, se genera un APK nuevo. También puedes lanzarlo a mano con **Run workflow**.
 
@@ -39,7 +39,7 @@ La app **no se actualiza sola ni consulta GitHub**: no hay Releases ni función 
 Cada versión nueva se reparte a mano (por ejemplo por WhatsApp) y se instala encima de la anterior sin desinstalar.
 
 1. **Actions → Compilar APK y publicar PWA → Run workflow**.
-2. Al terminar, abre la ejecución y descarga **Asignaciones-APK** (en *Artifacts*). Viene dentro de un `.zip`: descomprímelo y queda `app-debug.apk`.
+2. Al terminar, abre la ejecución y descarga **Asignaciones-APK** (en *Artifacts*). Viene dentro de un `.zip`: descomprímelo y queda `app-release.apk`.
 3. Envía ese APK por WhatsApp. Quien lo reciba lo abre e instala (la primera vez Android pide permitir "instalar apps desconocidas" a WhatsApp o al navegador).
 
 Para que Android lo acepte como actualización hacen falta dos cosas, y ya están resueltas: la **misma firma** (`release.keystore` + Secret `FIRMA_CLAVE`)
@@ -59,7 +59,6 @@ Todo el código está en `www/index.html`. Si cambias archivos, sube el número 
 
 ## Logo
 
-Archivos fuente en `brand/` (`logo.svg`, `logo-1024.png`). Los íconos de Android están en `resources/android-res/` y los de la web en `www/icons/`.
 
 ## Funciones solo de Android (v2.7)
 
