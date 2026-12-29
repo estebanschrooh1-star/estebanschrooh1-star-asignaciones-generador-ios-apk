@@ -23,7 +23,7 @@ const pkg = /package\s+([\w.]+);/.exec(fs.readFileSync(mainPath, "utf8"))[1];
 const dir = path.dirname(mainPath);
 
 // 1) Plugin
-for (const f of ["WhatsAppSharePlugin.java", "PdfSharePlugin.java"]) {
+for (const f of ["WhatsAppSharePlugin.java", "PdfSharePlugin.java", "BackupOpenPlugin.java"]) {
   const tpl = fs.readFileSync(path.join(root, "native", "android", f), "utf8");
   fs.writeFileSync(path.join(dir, f), tpl.replace("__PACKAGE__", pkg));
 }
@@ -39,7 +39,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WhatsAppSharePlugin.class);
         registerPlugin(PdfSharePlugin.class);
+        registerPlugin(BackupOpenPlugin.class);
         super.onCreate(savedInstanceState);
+        getBridge().getWebView().getSettings().setSupportZoom(false);
+        getBridge().getWebView().getSettings().setBuiltInZoomControls(false);
     }
 }
 `);
@@ -91,6 +94,22 @@ if (!xml.includes("android.intent.action.SEND")) {
         `;
   if (!xml.includes("</activity>")) { console.error("No encontré <activity> en AndroidManifest.xml"); process.exit(1); }
   xml = xml.replace("</activity>", filter + "</activity>");
+}
+// Abrir las copias de seguridad (.asig) tocando el archivo
+if (!xml.includes("application/x-asignaciones")) {
+  const open = (data) => `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                ${data}
+            </intent-filter>
+        `;
+  xml = xml.replace("</activity>",
+    open('<data android:mimeType="application/x-asignaciones" />\n                <data android:mimeType="application/octet-stream" />') +
+    open('<data android:host="*" />\n                <data android:mimeType="*/*" />\n                <data android:pathPattern=".*\\\\.asig" />') + "</activity>");
 }
 if (/android:screenOrientation=/.test(xml)) xml = xml.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="fullUser"');
 else xml = xml.replace(/(<activity\b)/, '$1 android:screenOrientation="fullUser"');
